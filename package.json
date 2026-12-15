@@ -20,7 +20,8 @@
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "node --test test/*.test.ts"
+    "test": "node --test test/*.test.ts",
+    "verify": "node verification/check.mjs"
   },
   "peerDependencies": {
     "@earendil-works/pi-ai": "*",

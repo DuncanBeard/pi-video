@@ -64,3 +64,20 @@ npm test
 ```
 
 Tests generate synthetic clips and use a loopback Responses API to drive the real Pi CLI. They require neither a provider login nor a live model call.
+
+## Verify the video request loop
+
+Pi must not accept an answer until a provider request carries frames or audio. A question must not trigger more than ten provider requests.
+
+Run the two checks from the repository root:
+
+```sh
+tla-ts verification/VideoAnswer.tla
+npm run verify
+```
+
+The first command needs `tla-ts` 0.0.8 on your PATH. It checks the [TLA+ model](verification/VideoAnswer.tla) through all ten requests. The model separates the local media counters from the media in the provider's input. Metadata and decoder diagnostics do not count as media.
+
+The second command only needs Node.js 22.19 or later. It runs the real `askVideo` with a synthetic provider and decoder. It checks the replayed calls, their IDs, the media payloads and the final result. At each step the provider can request metadata, get a diagnostic, receive frames, receive audio or receive both. The check covers every such sequence ending in text or an empty reply within five responses. It also checks 28 cases at the tenth request.
+
+Both checks assume one native call per continuing response. They do not prove the decoder, cancellation behavior, byte limits or the accuracy of Astra's answers.
